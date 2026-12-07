@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System — Localhost Desk</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">LMS</div>
+        <div>
+          <h1>Library Management System</h1>
+          <p class="subtitle">Java OOP Localhost Desk &middot; Polymorphic Catalog, Patrons &amp; Fine Engine</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="persistence-pill" id="persistencePill" title="Persistence files in project directory">
+          <span class="dot"></span>
+          <span id="persistenceText">Checking disk storage...</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btnSaveDisk">Save Disk</button>
+        <button type="button" class="btn btn-ghost" id="btnReloadDisk">Reload</button>
+        <button type="button" class="btn btn-secondary" id="btnOpenPatronModal">+ Register Patron</button>
+        <button type="button" class="btn btn-primary" id="btnOpenItemModal">+ Add Catalog Item</button>
+      </div>
+    </header>
+
+    <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <section class="stats-grid" aria-label="Library overview metrics">
+      <article class="stat-card">
+        <span class="stat-label">Catalog Items</span>
+        <strong class="stat-value" id="statTotalItems">0</strong>
+        <span class="stat-sub" id="statCapacity">Capacity: 0 / 100</span>
+      </article>
+      <article class="stat-card stat-available">
+        <span class="stat-label">Available</span>
+        <strong class="stat-value" id="statAvailable">0</strong>
+        <span class="stat-sub">Ready for checkout</span>
+      </article>
+      <article class="stat-card stat-issued">
+        <span class="stat-label">Checked Out</span>
+        <strong class="stat-value" id="statIssued">0</strong>
+        <span class="stat-sub" id="statLost">0 marked lost</span>
+      </article>
+      <article class="stat-card stat-patrons">
+        <span class="stat-label">Registered Patrons</span>
+        <strong class="stat-value" id="statPatrons">0</strong>
+        <span class="stat-sub">Max 3 active loans each</span>
+      </article>
+    </section>
+
+    <main class="main-grid">
+      <div class="primary-column">
+        <section class="panel" aria-labelledby="catalogHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="catalogHeading">Catalog Inventory</h2>
+              <p class="panel-desc">Books (14d, &#8377;5/d), Magazines (3d, &#8377;10/d), AudioBooks (7d, &#8377;2/d + &#8377;25 &gt; 5d)</p>
+            </div>
+            <div class="search-box">
+              <input type="search" id="searchInput" placeholder="Search title keyword..." aria-label="Search catalog by title">
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="chip-group" id="typeFilters" role="group" aria-label="Filter by item type">
+              <button type="button" class="chip active" data-type="ALL">All Types</button>
+              <button type="button" class="chip" data-type="Book">Books</button>
+              <button type="button" class="chip" data-type="Magazine">Magazines</button>
+              <button type="button" class="chip" data-type="AudioBook">AudioBooks</button>
+            </div>
+            <div class="chip-group" id="statusFilters" role="group" aria-label="Filter by status">
+              <button type="button" class="chip active" data-status="ALL">All Statuses</button>
+              <button type="button" class="chip" data-status="Available">Available</button>
+              <button type="button" class="chip" data-status="Issued">Issued</button>
+              <button type="button" class="chip" data-status="Lost">Lost</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="catalog-table">
+              <thead>
+                <tr>
+                  <th>ID &amp; Type</th>
+                  <th>Title &amp; Metadata</th>
+                  <th>Loan Policy</th>
+                  <th>Status</th>
+                  <th class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="catalogBody">
+                <tr>
+                  <td colspan="5" class="empty-cell">Loading catalog...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="patronsHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="patronsHeading">Patrons &amp; Borrowed Items</h2>
+              <p class="panel-desc">Borrowing limit enforced at maximum 3 concurrent items per patron</p>
+            </div>
+          </div>
+          <div id="patronsGrid" class="patrons-grid"></div>
+        </section>
+      </div>
+
+      <aside class="sidebar-column">
+        <section class="panel desk-panel" aria-labelledby="deskHeading">
+          <div class="panel-header compact">
+            <h2 id="deskHeading">Circulation Desk</h2>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Circulation operations">
+            <button type="button" class="tab-btn active" data-tab="issue" role="tab" aria-selected="true">Issue</button>
+            <button type="button" class="tab-btn" data-tab="return" role="tab" aria-selected="false">Return</button>
+            <button type="button" class="tab-btn" data-tab="lost" role="tab" aria-selected="false">Report Lost</button>
+          </div>
+
+          <form id="issueForm" class="desk-form" data-tab-panel="issue">
+            <div class="field">
+              <label for="issueItemSelect">Available Item</label>
+              <select id="issueItemSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="issuePatronSelect">Patron</label>
+              <select id="issuePatronSelect" required></select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Issue Selected Item</button>
+          </form>
+
+          <form id="returnForm" class="desk-form hidden" data-tab-panel="return">
+            <div class="field">
+              <label for="returnItemSelect">Issued Item</label>
+              <select id="returnItemSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="returnPatronSelect">Borrower</label>
+              <select id="returnPatronSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="returnDaysKept">Days Kept</label>
+              <input type="number" id="returnDaysKept" min="0" step="1" value="14" required>
+            </div>
+            <div class="fine-preview" id="finePreview">
+              Select an issued item to preview overdue fine calculation.
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Process Return</button>
+          </form>
+
+          <form id="lostForm" class="desk-form hidden" data-tab-panel="lost">
+            <div class="field">
+              <label for="lostItemSelect">Issued Item</label>
+              <select id="lostItemSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="lostPatronSelect">Borrower</label>
+              <select id="lostPatronSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="lostFeeInput">Replacement Fee (&#8377;)</label>
+              <input type="number" id="lostFeeInput" min="0" step="10" value="500" required>
+            </div>
+            <p class="form-note">Flags item permanently lost and clears it from the patron's active loan slot.</p>
+            <button type="submit" class="btn btn-danger btn-block">Confirm Lost Item</button>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="activityHeading">
+          <div class="panel-header compact">
+            <h2 id="activityHeading">Activity Log</h2>
+          </div>
+          <ul id="activityList" class="activity-list"></ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Add Catalog Item Modal -->
+  <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="itemModalTitle">Add Catalog Item</h3>
+        <button type="button" class="icon-close" data-close-modal="itemModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="addItemForm" class="modal-form">
+        <div class="field-row">
+          <div class="field">
+            <label for="newItemType">Item Type</label>
+            <select id="newItemType" required>
+              <option value="BOOK">Book (14 days)</option>
+              <option value="MAGAZINE">Magazine (3 days)</option>
+              <option value="AUDIOBOOK">AudioBook (7 days)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newItemId">Item ID</label>
+            <input type="text" id="newItemId" placeholder="e.g. B103" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="newItemTitle">Title</label>
+          <input type="text" id="newItemTitle" placeholder="e.g. Design Patterns" required>
+        </div>
+        <div class="field" id="authorFieldGroup">
+          <label for="newItemAuthor">Author</label>
+          <input type="text" id="newItemAuthor" placeholder="e.g. Erich Gamma">
+        </div>
+        <div class="field hidden" id="issueNoFieldGroup">
+          <label for="newItemIssueNo">Issue Number</label>
+          <input type="number" id="newItemIssueNo" min="1" step="1" placeholder="e.g. 345">
+        </div>
+        <div class="field hidden" id="durationFieldGroup">
+          <label for="newItemDuration">Duration (Hours)</label>
+          <input type="number" id="newItemDuration" min="0.1" step="0.1" placeholder="e.g. 6.5">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="itemModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to Catalog</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Patron Modal -->
+  <div id="patronModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="patronModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="patronModalTitle">Register New Patron</h3>
+        <button type="button" class="icon-close" data-close-modal="patronModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="addPatronForm" class="modal-form">
+        <div class="field">
+          <label for="newPatronId">Member ID</label>
+          <input type="text" id="newPatronId" placeholder="e.g. P103" required>
+        </div>
+        <div class="field">
+          <label for="newPatronName">Full Name</label>
+          <input type="text" id="newPatronName" placeholder="e.g. Priya Verma" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="patronModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Register Patron</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

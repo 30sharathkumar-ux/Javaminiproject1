@@ -1,0 +1,60 @@
+# ==========================================
+# Compiled Java Class Files & Archives
+# ==========================================
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# ==========================================
+# Build & Output Directories
+# ==========================================
+bin/
+build/
+out/
+target/
+*.log
+
+# ==========================================
+# Runtime Persistence Data
+# ==========================================
+catalog.txt
+patrons.txt
+
+# ==========================================
+# IDE & Editor Configs
+# ==========================================
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+.nb-gradle/
+nbproject/
+
+# ==========================================
+# OS & System Files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+
+# ==========================================
+# Personal & Sensitive Data (Private)
+# ==========================================
+*personal*
+personal_details.txt
+personal.*
+*.secret
+*.env
+*.env.*
+credentials*
+student_details*
+secrets/
+config/local/
