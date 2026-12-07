@@ -67,7 +67,8 @@ miniProject/
 │   ├── styles.css           # Editorial desk styling
 │   └── app.js               # Client-side state & REST API integration
 ├── run-localhost.ps1        # PowerShell helper to compile & start http://localhost:8080
-└── run-localhost.bat        # Windows batch launcher for localhost mode
+├── run-localhost.bat        # Windows batch launcher for localhost mode
+└── vercel.json              # Vercel static deployment config (serves web/ as outputDirectory)
 ```
 
 ---
@@ -95,7 +96,11 @@ java -cp out miniProject.library.LibraryWebServer 8080
 
 Then open **http://localhost:8080** in your browser. State automatically persists to `catalog.txt` and `patrons.txt`.
 
-### Option B: Console Compilation & Execution
+### Option B: Deploying to Vercel
+
+Vercel serves the static frontend from `web/` using [vercel.json](vercel.json) (`"outputDirectory": "web"`). When hosted statically without the local Java backend, the web UI automatically switches to **Cloud Mode** using browser `localStorage` so catalog items, patrons, loans, fines, and lost-item reports work interactively in the browser.
+
+### Option C: Console Compilation & Execution
 
 #### Option 1: Running from the repository root (`src/`)
 
